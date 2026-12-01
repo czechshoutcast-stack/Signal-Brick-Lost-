@@ -1,16 +1,22 @@
 extends Camera2D
-#važně? ten extend jasně říkí co toje
-var shake_strength := 0.0
 
-func add_shake(amount: float):
+# Current screen shake intensity
+var shake_strength: float = 0.0
+
+
+# Trigger or override screen shake with a stronger impulse
+func add_shake(amount: float) -> void:
 	shake_strength = max(shake_strength, amount)
 
-func _process(delta):
-	if shake_strength > 0:
+
+# Apply random camera offset and smoothly decay the shake over time
+func _process(delta: float) -> void:
+	if shake_strength > 0.05:
 		offset = Vector2(
 			randf_range(-shake_strength, shake_strength),
 			randf_range(-shake_strength, shake_strength)
 		)
-		shake_strength = lerp(shake_strength, 0.0, 5 * delta)
+		shake_strength = lerp(shake_strength, 0.0, 5.0 * delta)
 	else:
+		shake_strength = 0.0
 		offset = Vector2.ZERO

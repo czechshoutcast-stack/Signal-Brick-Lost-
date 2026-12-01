@@ -1,23 +1,27 @@
 extends Area2D
-#picup na HP
+
+# Health pickup fall speed
 @export var speed = 100
 
-#zaklad
+
+# Move downward and despawn once off-screen
 func _process(delta):
 	position.y += speed * delta
 	
 	if position.y > 800:
 		queue_free()
 
-#náraz do hráče
+
+# Heal player when colliding with a physics body
 func _on_body_entered(body):
-	if body.has_method("heal"):
+	if body and body.has_method("heal"):
 		body.heal(1)
 		queue_free()
 
 
+# Heal player when colliding with player's hitbox area
 func _on_area_entered(area):
 	var player = area.get_parent()
-	if player.has_method("heal"):
+	if player and player.has_method("heal"):
 		player.heal(1)
 		queue_free()

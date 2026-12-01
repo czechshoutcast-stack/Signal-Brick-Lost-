@@ -1,12 +1,12 @@
 extends Area2D
 
 @export var speed = 100
-@export var size = 1 # 1 = velký, 2 = medium, 3 = malý
+@export var size = 1 # 1 = big, 2 = medium, 3 = small
 
 var direction = Vector2.ZERO
 var explosion_scene = preload("res://sceny/explosion.tscn")
 
-#začátek
+# Initialization
 func _ready():
 	add_to_group("asteroids")
 	
@@ -19,22 +19,22 @@ func _ready():
 	else:
 		$Sprite2D.scale = Vector2(1, 1)
 
-#let
+# Movement
 func _process(delta):
 	if !get_tree().current_scene.game_started:
 		return
 	
 	position += direction * speed * delta
 	
-	if position.y >800:
+	if position.y > 800:
 		queue_free()
 
-#zasah
+# Asteroid hit and destruction
 func hit(split := true, play_sound := true):
 	get_tree().current_scene.add_score(10)
 	
-	#5% šance na hp
-	if randf() < 0.05:
+	# 2% chance to drop a health pickup
+	if randf() < 0.02:
 		var hp_pickup = preload("res://sceny/healt-pickup.tscn").instantiate()
 		hp_pickup.global_position = global_position
 		get_tree().current_scene.call_deferred("add_child", hp_pickup)
@@ -43,9 +43,6 @@ func hit(split := true, play_sound := true):
 	explosion.global_position = global_position
 	explosion.play_sound = play_sound
 	get_tree().current_scene.call_deferred("add_child", explosion)
-	#debug
-	#print("ASTEROID:", global_position)
-	#print("EXPLOSION:", explosion.global_position)
 	
 	if split and size < 3:
 		for i in 2:
@@ -53,9 +50,9 @@ func hit(split := true, play_sound := true):
 			new_ast.global_position = global_position + Vector2(
 				randf_range(-50, 50),
 				randf_range(-50, 50)
-				)
+			)
 			
-			new_ast.size = size +1
+			new_ast.size = size + 1
 			new_ast.speed = speed * 1.3
 			new_ast.direction = Vector2(
 				randf_range(-1.0, 1.0),
@@ -66,8 +63,7 @@ func hit(split := true, play_sound := true):
 		
 	call_deferred("queue_free")
 
-#zasach meteoru
+# Collision with another object
 func _on_area_entered(area):
 	if area.has_method("hit"):
 		area.hit()
-	#print("COLLIDE WITH:", area.name)
