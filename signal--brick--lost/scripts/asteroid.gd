@@ -33,8 +33,8 @@ func _process(delta):
 func hit(split := true, play_sound := true):
 	get_tree().current_scene.add_score(10)
 	
-	#5% šance na hp
-	if randf() < 0.05:
+	#2% šance na hp
+	if randf() < 0.02:
 		var hp_pickup = preload("res://sceny/healt-pickup.tscn").instantiate()
 		hp_pickup.global_position = global_position
 		get_tree().current_scene.call_deferred("add_child", hp_pickup)
